@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f7f5">
+<meta name="description" content="ZENITH — a thoughtful bilingual AI workspace.">
+<title>ZENITH — A clearer way to think</title>
+<style>
+:root{--bg:#f7f7f5;--panel:#fff;--ink:#252522;--muted:#777770;--line:#e9e8e3;--soft:#f0efeb;--shadow:0 8px 30px #29271d0b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,textarea,select{font:inherit}button{cursor:pointer;color:inherit}button:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #8b877b;outline-offset:2px}
+.app{height:100dvh;display:flex;overflow:hidden}
+.sidebar{width:258px;background:#f1f0ec;border-right:1px solid var(--line);padding:18px 13px;display:flex;flex-direction:column;flex-shrink:0;transition:transform .22s}
+.brand{display:flex;align-items:center;gap:10px;padding:5px 9px 22px;font-weight:650;letter-spacing:.08em;font-size:14px}
+.brandmark{width:27px;height:27px;border:1.5px solid #777267;border-radius:9px;display:grid;place-items:center;font-family:Georgia,serif;font-size:17px}
+.newchat{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #deddd7;border-radius:10px;background:#fafaf8;text-align:left;font-size:14px}
+.newchat:hover,.nav button:hover,.history button:hover{background:#e9e8e2}
+.section{margin:25px 9px 8px;color:#89877e;font-size:11px;text-transform:uppercase;letter-spacing:.1em}
+.nav{display:grid;gap:3px}.nav button,.history button{border:0;background:transparent;border-radius:8px;padding:9px 11px;text-align:left;font-size:13px;color:#56554f;display:flex;gap:11px;align-items:center;width:100%}
+.nav button.active{background:#e6e4dd;color:#252522;font-weight:600}
+.glyph{width:17px;text-align:center;color:#777267;font-size:15px}
+.history{display:grid;gap:2px;overflow:auto;min-height:0}.history button{font-size:12px;color:#77756e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.history button.active{background:#e6e4dd;color:#252522}
+.sidebottom{margin-top:auto;border-top:1px solid #e2e1db;padding:13px 7px 2px;display:flex;align-items:center;gap:10px}
+.avatar{width:29px;height:29px;border-radius:50%;background:#dedbd2;display:grid;place-items:center;font:13px Georgia;color:#514e46}
+.usertext{font-size:12px}.usertext small{display:block;color:#88867e;font-size:11px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--bg)}
+.topbar{height:58px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 25px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 92%,transparent)}
+.top-left{display:flex;align-items:center;gap:12px}.mode-name{font-size:13px;font-weight:600}.model-note{font-size:11px;color:var(--muted);margin-left:8px;font-weight:400}
+.iconbtn{border:0;background:transparent;border-radius:8px;width:35px;height:35px;color:#69675f;font-size:17px}.iconbtn:hover{background:var(--soft)}
+.top-actions{display:flex;gap:5px;align-items:center}.lang{border:1px solid var(--line);background:transparent;border-radius:8px;padding:6px 9px;font-size:12px;color:#66645d}
+.content{width:min(790px,100%);margin:0 auto;flex:1;display:flex;flex-direction:column;overflow:auto;padding:7vh 28px 20px}
+.welcome{margin:auto 0 25px}.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#99958a;margin-bottom:15px}
+h1{font:400 clamp(30px,4vw,43px)/1.16 Georgia,"Times New Roman",serif;letter-spacing:-.035em;margin:0 0 13px}
+.subtitle{color:#77756e;font-size:14px;margin:0;max-width:490px}
+.prompts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:27px}
+.prompt{background:transparent;border:1px solid #e5e3dc;border-radius:11px;text-align:left;padding:13px 14px;transition:border .15s,background .15s}
+.prompt:hover{border-color:#bdb9ad;background:#fff}
+.prompt strong{display:block;font-size:13px;font-weight:550;margin-bottom:3px}.prompt span{font-size:12px;color:#858279}
+.prompt .picon{font-size:15px;color:#777267;margin-bottom:8px;display:block}
+.messages{display:grid;gap:19px;margin:12px 0 24px}.msgrow{display:flex;gap:10px;align-items:flex-start}.msgrow.user{justify-content:flex-end}
+.msg{max-width:88%;font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.user{background:#eeede8;padding:11px 15px;border-radius:15px 15px 4px 15px}
+.msg.assistant{padding:6px 2px;color:#55534d}
+.msg.notice{font-size:12px;color:#8a877e;border-left:2px solid #c9c5b9;padding:5px 12px}
+.composer-wrap{width:min(790px,100%);margin:0 auto;padding:0 28px 22px}
+.composer{background:var(--panel);border:1px solid #e3e1da;border-radius:15px;box-shadow:var(--shadow);padding:12px 13px 9px}
+textarea{display:block;width:100%;border:0;outline:0;resize:none;background:transparent;color:var(--ink);min-height:55px;max-height:180px;padding:4px;font-size:14px}
+textarea::placeholder{color:#aaa79e}
+.composer-bottom{display:flex;align-items:center;justify-content:space-between;padding-top:7px}
+.tools{display:flex;gap:4px}.tool{border:0;background:transparent;color:#88857b;padding:6px 8px;border-radius:7px;font-size:12px}.tool:hover{background:var(--soft)}
+.send{border:0;background:#292923;color:#fff;border-radius:9px;padding:8px 13px;font-size:12px}.send:hover{background:#4a483f}.send:disabled{opacity:.45;cursor:not-allowed}
+.disclaimer{text-align:center;color:#a09d94;font-size:10px;margin-top:10px}
+.mobile-shade{display:none}
+body.dark{--bg:#222321;--panel:#2c2d2a;--ink:#eeede8;--muted:#aaa99f;--line:#3c3d38;--soft:#383934;--shadow:0 8px 30px #0003}
+body.dark .sidebar{background:#1d1e1c;border-color:var(--line)}body.dark .newchat{background:#292a27;border-color:#44453f}body.dark .nav button,body.dark .history button{color:#c2c0b7}body.dark .nav button.active,body.dark .history button.active{background:#393a35;color:#fff}body.dark .topbar{background:#222321}body.dark .prompt{border-color:#45463f}body.dark .prompt:hover{background:#2c2d2a}body.dark .msg.user{background:#393a35}body.dark .msg.assistant{color:#ddd9d0}body.dark .composer{border-color:#44453f}body.dark .send{background:#e6e3d9;color:#262621}
+@media(max-width:700px){.sidebar{position:fixed;z-index:5;inset:0 auto 0 0;width:275px;transform:translateX(-105%);box-shadow:10px 0 35px #0002}.sidebar.open{transform:translateX(0)}.mobile-shade.show{display:block;position:fixed;inset:0;background:#17171355;z-index:4}.topbar{height:54px;padding:0 13px}.content{padding:9vh 19px 18px}.composer-wrap{padding:0 13px 13px}.prompts{grid-template-columns:1fr}.welcome{margin:auto 0 22px}.model-note{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+ <aside class="sidebar" id="sidebar">
+  <div class="brand"><span class="brandmark">z</span> Z E N I T H</div>
+  <button class="newchat" id="newChat"><span>＋</span> New conversation <span style="margin-left:auto;color:#999">Ctrl K</span></button>
+  <div class="section">Workspace</div>
+  <nav class="nav" id="modes" aria-label="Assistant modes">
+   <button class="active" data-mode="General"><span class="glyph">◌</span>General</button>
+   <button data-mode="Coding"><span class="glyph">⌘</span>Coding</button>
+   <button data-mode="Writing"><span class="glyph">¶</span>Writing</button>
+   <button data-mode="Study"><span class="glyph">▤</span>Study</button>
+   <button data-mode="Practical"><span class="glyph">◇</span>Practical</button>
+  </nav>
+  <div class="section">Recent</div>
+  <div class="history" id="history" aria-label="Recent conversations"></div>
+  <div class="sidebottom"><div class="avatar">Z</div><div class="usertext">Your workspace<small>Personal assistant</small></div><button class="iconbtn" id="theme" style="margin-left:auto" title="Toggle dark mode" aria-label="Toggle dark mode">◐</button></div>
+ </aside>
+ <div class="mobile-shade" id="shade"></div>
+ <main class="main">
+  <header class="topbar">
+   <div class="top-left"><button class="iconbtn" id="menu" aria-label="Open menu">☰</button><span class="mode-name" id="modeName">General</span><span class="model-note">ZENITH assistant</span></div>
+   <div class="top-actions"><select class="lang" id="language" aria-label="Reply language"><option value="Auto">Auto detect</option><option value="English">English</option><option value="हिन्दी">हिन्दी</option><option value="Hinglish">Hinglish</option></select><button class="iconbtn" id="themeTop" title="Toggle dark mode" aria-label="Toggle dark mode">◐</button></div>
+  </header>
+  <section class="content" id="content">
+   <div class="welcome" id="welcome">
+    <div class="eyebrow">A little room to think</div>
+    <h1>Good ideas start<br>with a conversation.</h1>
+    <p class="subtitle">What would you like to work through today?</p>
+    <div class="prompts">
+     <button class="prompt" data-prompt="Help me understand a difficult topic, step by step."><span class="picon">↗</span><strong>Learn something</strong><span>Make a complex idea feel simple</span></button>
+     <button class="prompt" data-prompt="Help me plan and organise a project."><span class="picon">⌁</span><strong>Plan a project</strong><span>Turn a rough idea into clear steps</span></button>
+     <button class="prompt" data-prompt="Help me write or improve something."><span class="picon">✎</span><strong>Write something</strong><span>Find the right words and structure</span></button>
+     <button class="prompt" data-prompt="Help me solve a coding problem."><span class="picon">⌘</span><strong>Build with code</strong><span>Think through a coding challenge</span></button>
+    </div>
+   </div>
+   <div class="messages" id="messages" aria-live="polite"></div>
+  </section>
+  <footer class="composer-wrap">
+   <div class="composer">
+    <textarea id="input" rows="2" maxlength="8000" placeholder="Message ZENITH… / ZENITH से पूछें…" aria-label="Message"></textarea>
+    <div class="composer-bottom"><div class="tools"><button class="tool" id="attach" title="File uploads will be enabled after backend integration">＋ Attach</button><button class="tool" id="voice" title="Voice is planned for a later update">◖ Voice</button></div><button class="send" id="send" disabled>Send ↑</button></div>
+   </div>
+   <div class="disclaimer">ZENITH preview · Real AI connection is not connected yet</div>
+  </footer>
+ </main>
+</div>
+<script>
+const $=s=>document.querySelector(s), input=$('#input'), messages=$('#messages');
+const STORAGE='zenith-conversations-v1';
+let mode='General', chats=[], activeId=null, nextId=1;
+const modeHints={General:'General',Coding:'Coding',Writing:'Writing',Study:'Study',Practical:'Practical'};
+function makeChat(){const chat={id:nextId++,title:'New conversation',items:[]};chats.unshift(chat);activeId=chat.id;save();renderAll();closeMenu();input.focus()}
+function current(){return chats.find(c=>c.id===activeId)}
+function save(){try{localStorage.setItem(STORAGE,JSON.stringify({chats,nextId,mode}))}catch(e){}}
+function closeMenu(){$('#sidebar').classList.remove('open');$('#shade').classList.remove('show')}
+function addMessage(role,text,notice=false){const row=document.createElement('div');row.className='msgrow '+(role==='user'?'user':'');const bubble=document.createElement('div');bubble.className='msg '+(role==='user'?'user':notice?'notice':'assistant');bubble.textContent=text;row.append(bubble);messages.append(row)}
+function renderHistory(){const root=$('#history');root.innerHTML='';if(!chats.length){const empty=document.createElement('div');empty.style.cssText='font-size:12px;color:#99958a;padding:8px 11px';empty.textContent='No conversations yet';root.append(empty);return}
+chats.forEach(chat=>{const b=document.createElement('button');b.textContent=chat.title;b.classList.toggle('active',chat.id===activeId);b.title=chat.title;b.onclick=()=>{activeId=chat.id;renderAll();closeMenu()};root.append(b)})}
+function renderAll(){const chat=current();messages.innerHTML='';$('#welcome').style.display=chat&&chat.items.length?'none':'block';if(chat)chat.items.forEach(m=>addMessage(m.role,m.content,m.notice));renderHistory()}
+function newChat(){makeChat()}
+function toggleTheme(){document.body.classList.toggle('dark')}
+function setMode(name){mode=name;$('#modeName').textContent=name;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===name));save();closeMenu()}
+function detectLanguage(text){const devanagari=(text.match(/[\u0900-\u097F]/g)||[]).length;const latin=(text.match(/[A-Za-z]/g)||[]).length;if(devanagari>0&&devanagari>=latin*.25)return'हिन्दी';const words=(text.toLowerCase().match(/[a-z]+/g)||[]);const marks=new Set(['hai','hain','ho','kya','kyun','kaise','mujhe','mera','meri','mere','tum','aap','aur','nahi','nahin','chahiye','batao','karna','karo','ka','ki','ke','mein','main','acha','accha','yaar']);return words.filter(w=>marks.has(w)).length>=2?'Hinglish':'English'}
+function appendNotice(){const chat=current();chat.items.push({role:'assistant',content:'The secure AI service is not connected yet. ZENITH has saved your message, but it cannot generate a real answer until its online AI backend is installed.',notice:true});}
+function send(){const text=input.value.trim();if(!text)return;if(!current())makeChat();const chat=current();chat.items.push({role:'user',content:text});if(chat.title==='New conversation')chat.title=text.slice(0,38)+(text.length>38?'…':'');const selected=$('#language').value;const detected=selected==='Auto'?detectLanguage(text):selected;appendNotice();input.value='';input.style.height='auto';$('#send').disabled=true;save();renderAll();$('#content').scrollTo({top:$('#content').scrollHeight,behavior:'smooth'});$('#language').dataset.lastDetected=detected}
+function load(){try{const saved=JSON.parse(localStorage.getItem(STORAGE)||'null');if(saved&&Array.isArray(saved.chats)){chats=saved.chats;nextId=Number(saved.nextId)||1;mode=modeHints[saved.mode]?saved.mode:'General';activeId=chats[0]?.id??null}}catch(e){chats=[]}if(!activeId)makeChat();else{setMode(mode);renderAll()}}
+$('#newChat').addEventListener('click',newChat);$('#menu').addEventListener('click',()=>{$('#sidebar').classList.add('open');$('#shade').classList.add('show')});$('#shade').addEventListener('click',closeMenu);
+$('#modes').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode)});
+$('#theme').addEventListener('click',toggleTheme);$('#themeTop').addEventListener('click',toggleTheme);
+document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.prompt;input.focus();input.dispatchEvent(new Event('input'))}));
+$('#send').addEventListener('click',send);input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,180)+'px';$('#send').disabled=!input.value.trim()});input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+$('#language').addEventListener('change',e=>{const v=e.target.value;input.placeholder=v==='हिन्दी'?'ZENITH को संदेश लिखें…':v==='Hinglish'?'ZENITH ko message bhejein…':'Message ZENITH… / ZENITH से पूछें…'});
+$('#attach').addEventListener('click',()=>alert('File uploads will be added after the secure AI backend is connected.'));$('#voice').addEventListener('click',()=>alert('Voice input is planned for a later update.'));
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();newChat()}if(e.key==='Escape')closeMenu()});
+load();
+</script>
+</body>
+</html>
